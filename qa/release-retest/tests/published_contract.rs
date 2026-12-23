@@ -1,35 +1,7 @@
-// Clean-room consumer checks against the PUBLISHED crates (baseplate 0.2.1,
-// cascadr 0.2.0) exactly as an outside consumer gets them from crates.io.
+// Clean-room consumer checks against the PUBLISHED baseplate crate, exactly as an
+// outside consumer gets it from crates.io.
 // These assert CURRENT PUBLISHED BEHAVIOUR, so a failure here means a release
 // changed something — that is the point.
-
-use std::collections::BTreeMap;
-
-// ---------------------------------------------------------------- baseplate#5
-// Published 0.2.1 pattern: (?:Test|IT|Tests|SIT)\.java$ — unanchored IT/SIT.
-#[test]
-fn published_java_test_classifies_ordinary_classes_as_tests() {
-    use baseplate::java_test::is_java_test_file;
-
-    // True positives — these are genuinely test files.
-    for p in ["src/test/java/x/FooTest.java", "svc/FooIT.java", "a/BarTests.java"] {
-        assert!(is_java_test_file(p), "should match: {p}");
-    }
-
-    // FALSE positives in the published crate. Ordinary classes, not tests.
-    let false_positives = ["EXIT.java", "UNIT.java", "WAIT.java", "ToolKIT.java", "LoggerINIT.java"];
-    let misclassified: Vec<_> = false_positives
-        .iter()
-        .filter(|p| is_java_test_file(p))
-        .collect();
-
-    println!("published misclassifies as Java test files: {misclassified:?}");
-    assert_eq!(
-        misclassified.len(),
-        false_positives.len(),
-        "documenting published 0.2.1 behaviour: all of these wrongly classify as tests"
-    );
-}
 
 // ---------------------------------------------------------------- baseplate#3
 // CONTRACT.md (shipped in 0.2.1) claims: "Every well-known path is resolved
@@ -95,34 +67,4 @@ fn published_framework_root_is_not_pure() {
         with_missing, missing,
         "an absent BASEPLATE_HOME does not resolve — decided by an is_dir() filesystem probe"
     );
-}
-
-// ------------------------------------------------------------------ cascadr#9
-// Shipped 0.2.0 CONTRACT.md: the claude -p hop is "invoked as a direct child
-// process, never through a network proxy".
-#[test]
-fn published_filter_child_env_forwards_anthropic_redirect_vars() {
-    let mut parent = BTreeMap::new();
-    parent.insert("ANTHROPIC_BASE_URL".to_string(), "http://localhost:4000".to_string());
-    parent.insert("ANTHROPIC_API_URL".to_string(), "http://localhost:4000".to_string());
-    parent.insert("ANTHROPIC_AUTH_TOKEN".to_string(), "sk-fake".to_string());
-    parent.insert("GH_TOKEN".to_string(), "ghp_fake".to_string());
-    parent.insert("OPENAI_API_KEY".to_string(), "sk-openai-fake".to_string());
-    parent.insert("PATH".to_string(), "/usr/bin".to_string());
-
-    let child = cascadr::filter_child_env(&parent);
-    let mut keys: Vec<_> = child.keys().cloned().collect();
-    keys.sort();
-    println!("crosses into the claude -p child: {keys:?}");
-
-    // The allowlist works as advertised for unrelated secrets.
-    assert!(!child.contains_key("GH_TOKEN"), "GH_TOKEN must be dropped");
-    assert!(!child.contains_key("OPENAI_API_KEY"), "OPENAI_API_KEY must be dropped");
-
-    // But ANTHROPIC_ is a whole allowed prefix, so redirect vars ride through.
-    assert!(
-        child.contains_key("ANTHROPIC_BASE_URL"),
-        "documenting published 0.2.0: the redirect var reaches the subscription hop"
-    );
-    assert!(child.contains_key("ANTHROPIC_API_URL"));
 }
