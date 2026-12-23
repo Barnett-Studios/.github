@@ -8,7 +8,7 @@ checked, evidence is kept, work is planned, and work is executed under isolation
 
 | Plane | Component | Status | What it is |
 |---|---|---|---|
-| **Context** | [cxpak](https://github.com/Barnett-Studios/cxpak) | Active | Indexes a repo with tree-sitter across 43 languages and emits token-budgeted context bundles — a briefing packet instead of a flashlight in a dark room. |
+| **Context** | [cxpak](https://github.com/Barnett-Studios/cxpak) | Active | Indexes a repo with tree-sitter across 44 languages and emits token-budgeted context bundles — a briefing packet instead of a flashlight in a dark room. |
 | **Memory** | *(persistence — not yet published)* | — | Durable cross-session state. No repo yet; the row is here because the gap is deliberate, not overlooked. |
 | **Integrity** | [attestr](https://github.com/Barnett-Studios/attestr) | Active | Promise-Theory verification. Assesses a turn's output against the promises its agent declared and emits findings plus a per-agent trust delta — telemetry, never a signal fed back into the live loop. |
 | **Integrity** | [commitward](https://github.com/Barnett-Studios/commitward) | Active | A deterministic, fail-open human-sign-off gate. Blocks a high-stakes commit only when a guarded change fires and nobody acknowledged it; anything else lets the commit through. |
